@@ -24,16 +24,21 @@ class CNN(nn.Module):
         super(CNN, self).__init__()
         self.conv1 = nn.Conv2d(1, 16, kernel_size=3, padding=1)
         self.conv2 = nn.Conv2d(16, 32, kernel_size=3, padding=1)
+        self.bn1 = nn.BatchNorm2d(16)
+        self.bn2 = nn.BatchNorm2d(32)
+        self.bn3 = nn.BatchNorm1d(128)
         self.fc1 = nn.Linear(32*7*7, 128) #2 max pools reduces size from 28*28 down to 7*7
         self.fc2 = nn.Linear(128, 10)
 
     def forward(self, x):
-        x = torch.relu(self.conv1(x))
+        x = torch.relu(self.bn1(self.conv1(x)))
         x = torch.max_pool2d(x, 2, 2)
-        x = torch.relu(self.conv2(x))
+
+        x = torch.relu(self.bn2(self.conv2(x)))
         x = torch.max_pool2d(x, 2, 2)
+
         x = torch.flatten(x, 1)
-        x = torch.relu(self.fc1(x))
+        x = torch.relu(self.bn3(self.fc1(x)))
         x = self.fc2(x)
         return x
 
